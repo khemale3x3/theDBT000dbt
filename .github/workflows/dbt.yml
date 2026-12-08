@@ -1,0 +1,39 @@
+name: dbt
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/ci
+      DBT_HOST: ${{ secrets.DBT_HOST }}
+      DBT_USER: ${{ secrets.DBT_USER }}
+      DBT_PASSWORD: ${{ secrets.DBT_PASSWORD }}
+      DBT_DATABASE: ${{ secrets.DBT_DATABASE }}
+      DBT_SCHEMA: ${{ secrets.DBT_SCHEMA }}
+      DBT_BRONZE_SCHEMA: ${{ secrets.DBT_BRONZE_SCHEMA }}
+      DBT_GEO_SCHEMA: ${{ secrets.DBT_GEO_SCHEMA }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dbt
+        run: python -m pip install --upgrade pip dbt-postgres
+      - name: Create CI profile
+        run: |
+          mkdir -p "$DBT_PROFILES_DIR"
+          cp profiles.yml.example "$DBT_PROFILES_DIR/profiles.yml"
+      - name: Install packages
+        run: dbt deps
+      - name: Parse project
+        run: dbt parse --no-partial-parse
+      - name: Check source freshness
+        if: ${{ github.event_name == 'push' }}
+        run: dbt source freshness
+      - name: Build and test
+        run: dbt build --fail-fast

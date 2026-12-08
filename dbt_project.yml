@@ -1,0 +1,45 @@
+name: dbt
+version: '1.0.0'
+config-version: 2
+profile: dbt
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+clean-targets: [target, dbt_packages]
+models:
+  dbt:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+    marts:
+      +materialized: incremental
+      +incremental_strategy: delete+insert
+      +schema: gold
+      +on_schema_change: sync_all_columns
+seeds:
+  dbt:
+    +schema: reference
+    +quote_columns: false
+vars:
+  default_country: US
+  default_currency: USD
+  default_price_usd: 100
+  geo_distance_threshold_km: 50
+  pipeline_version: '1.0.0'
+  supported_countries: ['US', 'CA', 'GB', 'AU', 'IN']
+  supported_states: ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'FL', 'GA', 'IL', 'MA', 'MD', 'MI', 'MN', 'MO', 'NC', 'NJ', 'NV', 'NY', 'OH', 'OR', 'PA', 'TN', 'TX', 'VA', 'WA', 'WI']
+  supported_niches: ['fashion', 'beauty', 'fitness', 'food', 'travel', 'lifestyle', 'gaming', 'technology', 'parenting', 'business', 'music', 'comedy']
+  country_price_multipliers:
+    US: 1.0
+    CA: 0.85
+    GB: 0.95
+    AU: 0.9
+    IN: 0.35
+    DEFAULT: 0.75

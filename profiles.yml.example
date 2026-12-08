@@ -1,0 +1,27 @@
+dbt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_HOST') }}"
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      port: "{{ env_var('DBT_PORT', '5432') | int }}"
+      dbname: "{{ env_var('DBT_DATABASE') }}"
+      schema: "{{ env_var('DBT_SCHEMA', 'analytics') }}"
+      threads: "{{ env_var('DBT_THREADS', '4') | int }}"
+      connect_timeout: 10
+      sslmode: "{{ env_var('DBT_SSLMODE', 'require') }}"
+    ci:
+      type: postgres
+      host: "{{ env_var('DBT_HOST') }}"
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      port: 5432
+      dbname: "{{ env_var('DBT_DATABASE') }}"
+      schema: "ci_{{ env_var('CI_COMMIT_SHA', 'local')[:8] }}"
+      threads: 4
+      sslmode: require
+
+# Copy this file to ~/.dbt/profiles.yml and export the DBT_* variables.
+# Never commit credentials.

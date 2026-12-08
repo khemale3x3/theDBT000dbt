@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw creator and marketplace records loaded by the ingestion scripts.
+    schema: "{{ env_var('DBT_BRONZE_SCHEMA', 'bronze') }}"
+    loader: creator-ingestion
+    loaded_at_field: updated_at
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 72, period: hour}
+    tables:
+      - name: detailed_creator_profiles
+        description: Bronze wide creator profile extract. All incoming columns are preserved for the sanitize pipeline and companion extra-column table.
+        loaded_at_field: updated_at
+        columns:
+          - name: id
+            description: Source row identifier.
+            tests: [not_null]
+          - name: user_name
+            description: Creator handle in the detailed profile extract.
+          - name: username
+            description: Alternate creator handle column used by some loaders.
+          - name: updated_at
+            tests: [not_null]
+      - name: instagram_analyzed
+        description: Legacy compatibility source for earlier ingestion jobs.
+      - name: meta_creators_marketplace
+        description: Legacy compatibility source for earlier ingestion jobs.
+
+  - name: geo
+    description: Optional maintained geolocation reference tables.
+    schema: "{{ env_var('DBT_GEO_SCHEMA', 'reference') }}"
+    tables:
+      - name: countries
+      - name: states
+      - name: cities
+      - name: geocountries
